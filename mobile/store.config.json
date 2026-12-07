@@ -11,7 +11,7 @@
       "en-US": {
         "title": "Park My Car Skopje",
         "subtitle": "Pay street parking by SMS",
-        "description": "Park My Car makes paying for street parking in Skopje a three-tap job and then reminds you before it runs out.\n\nPick your car, the parking provider and the zone, and the app opens Messages with the SMS already written. You only tap Send. Nothing is sent without you.\n\nSupported providers:\n• Паркинзи на општина Центар (141414): prepaid 1 to 4 hours in zones 01, 0, 1 and 2.\n• Паркинзи на Град Скопје (144144): start/stop billing in zones A to D.\n\nWhile you are parked:\n• Prepaid sessions remind you 10 minutes before the time is up and again when it ends.\n• Start/stop sessions remind you every hour that the meter is still running, with a Stop button that writes the stop SMS for you.\n• Optional leaving detection: turn on the geofence and the app reminds you to stop the moment you walk away from the car.\n\nYour vehicles and the active session stay on your phone. There is no account, no sign-up and no tracking. The app is in Macedonian.\n\nSMS messages are charged by your mobile operator and the parking provider at their usual rates.",
+        "description": "Park My Car makes paying for street parking in Skopje a three-tap job and then reminds you before it runs out.\n\nPick your car, the parking provider and the zone, and the app opens Messages with the SMS already written. You see the exact message before you send it, and nothing is sent without you. The app remembers where each car was parked last, so the next time it is one tap.\n\nSupported providers:\n• Паркинзи на општина Центар (141414): prepaid 1 to 4 hours in zones 01, 0, 1 and 2.\n• Паркинзи на Град Скопје (144144): start/stop billing in zones A to D, shown with the same colours as the street signs.\n\nWhile you are parked:\n• Prepaid sessions remind you 10 minutes before the time is up and again when it ends.\n• Start/stop sessions remind you every hour that the meter is still running, with a Stop button that writes the stop SMS for you.\n• Optional leaving detection: turn on the geofence and the app reminds you to stop the moment you walk away from the car.\n\nYour vehicles and the active session stay on your phone. There is no account, no sign-up and no tracking. The app is in Macedonian.\n\nSMS messages are charged by your mobile operator and the parking provider at their usual rates.",
         "keywords": [
           "parking",
           "skopje",
@@ -24,7 +24,7 @@
           "zone",
           "macedonia"
         ],
-        "promoText": "Street parking in Skopje: pick the car and the zone, the SMS is ready. Reminders before the time runs out.",
+        "promoText": "Street parking in Skopje: pick the car and the zone, the SMS is ready. Park the same place again in one tap. Reminders before the time runs out.",
         "releaseNotes": "First release.",
         "privacyPolicyUrl": "https://github.com/stevcooo/park-my-car-web/blob/master/PRIVACY.md",
         "supportUrl": "https://github.com/stevcooo/park-my-car-web/issues",
