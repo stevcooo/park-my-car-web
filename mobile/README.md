@@ -170,6 +170,82 @@ Related:
   https://docs.expo.dev/guides/apple-privacy.md). Today every installed package
   that touches a required-reason API ships its own `PrivacyInfo.xcprivacy`.
 
+## App Store
+
+The store listing lives in `store.config.json` (EAS Metadata, beta) and is
+pushed with:
+
+```bash
+npx eas-cli@latest metadata:push
+```
+
+It uses the App Store Connect API key EAS stored at the first submit. The
+listing name is "Park My Car Skopje" because "Park My Car" is taken. The
+version there is 1.0.0, matching the build. `release.automaticRelease` is
+false, so a build approved by Apple waits for a manual "Release" click.
+`metadata:lint` validates the file; `metadata:pull` overwrites it with what
+App Store Connect holds, so edit in the dashboard only what the config cannot
+carry (below) and pull before pushing again.
+
+The privacy policy URL points at `PRIVACY.md` in the repo root (the repo is
+public, so GitHub renders it). Keep it true: the app collects nothing and
+sends nothing anywhere.
+
+`store/screenshots/ios-6.9/` holds 1320x2868 captures from an iPhone 17 Pro
+Max simulator with a demo vehicle (real plates do not belong in public
+screenshots). To retake them: `npx expo run:ios --device <udid>`, set the
+status bar with `xcrun simctl status_bar <udid> override --time 9:41 ...`,
+and capture with `xcrun simctl io <udid> screenshot file.png`. The
+active-session screen cannot be reached in the simulator (no SMS), so seed an
+`activeSession` key into the app's AsyncStorage manifest
+(`Library/Application Support/com.stevan.parkmycar/RCTAsyncLocalStorage_V1/manifest.json`
+under the app data container) and relaunch; grant `location-always` with
+`xcrun simctl privacy` so the geofence row reads "активно".
+
+EAS Metadata cannot do these, so they are dashboard steps at
+https://appstoreconnect.apple.com/apps/6838751909/appstore for each new
+version:
+
+- **Screenshots**: upload the six PNGs for the 6.9" display (Apple scales
+  them for the other sizes).
+- **Age rating**: answer "None"/"No" to every question (4+). Apple's form has
+  newer questions (social media, messaging, user-generated content) that
+  eas-cli 28 cannot set, which is why `advisory` is not in the config.
+- **App Privacy**: "Data Not Collected". Location is used on the device and
+  never leaves it, which is not "collection" in Apple's definition.
+- **App Review contact**: a phone number is required and is not in the repo.
+  Either enter it there with the notes below, or add an `apple.review` block
+  to `store.config.json` with `firstName`, `lastName`, `email`, `phone`
+  (`+389...`), `demoRequired: false` and `notes`, then push again. Do not
+  commit the phone number.
+- **Build**: pick the processed TestFlight build, then **Add for Review** and
+  **Submit**.
+
+Review notes to paste (Apple reviewers cannot send SMS to Macedonian short
+numbers, so the notes tell them what to expect):
+
+> The app helps drivers in Skopje, North Macedonia pay street parking through
+> the city's official SMS parking services (short numbers 141414 and 144144).
+> It needs no account. The interface is in Macedonian.
+>
+> How to try it: tap a vehicle, tap a provider, tap a zone (and a duration for
+> the first provider), then tap the SMS button. The app opens the system
+> Messages compose sheet with the text pre-filled; the user sends it
+> themselves. Cancelling the compose sheet is fine. After that the
+> active-session screen shows the timer and the reminder settings.
+>
+> Location: the optional "leaving detection" toggle on the active-session
+> screen asks for Always location so an exit geofence (150 m) can post a local
+> notification reminding the user to send the stop SMS after they walk away
+> from the car. The position is used only on the device and never leaves it.
+> The app works with the toggle off.
+>
+> Bluetooth is used only on Android. No data is collected or transmitted.
+
+Possible review friction: Apple sometimes questions "Always" location. The
+permission string and the notes above explain the geofence; if asked, point
+at the toggle being off by default.
+
 ## Layout
 
 ```
@@ -198,3 +274,4 @@ modules/car-bluetooth/       local Expo module: ACL_CONNECTED receiver (Android)
   `react-native-carplay`.
 - Editing a vehicle in place (today: remove and re-add).
 - Android builds for sideloading or Play internal testing (EAS or local).
+- Google Play listing (EAS Metadata has no Play support yet).
