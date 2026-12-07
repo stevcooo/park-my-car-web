@@ -1,13 +1,22 @@
+import {
+  Inter_300Light,
+  Inter_400Regular,
+  Inter_500Medium,
+  Inter_600SemiBold,
+  Inter_700Bold,
+  useFonts,
+} from '@expo-google-fonts/inter';
 import * as Notifications from 'expo-notifications';
 import { StatusBar } from 'expo-status-bar';
 import { useCallback, useEffect, useState } from 'react';
 import { Alert, Linking, Platform, StyleSheet } from 'react-native';
 import { SafeAreaProvider, SafeAreaView } from 'react-native-safe-area-context';
-import { SelectionBar } from './src/components/SelectionBar';
+import { ContextChips } from './src/components/ContextChips';
 import {
   isPrepaid,
   providerById,
   startSmsText,
+  zoneByCode,
   type Duration,
   type Provider,
   type Zone
@@ -35,6 +44,7 @@ import {
   STOP_ACTION
 } from './src/services/reminders';
 import { composeSms, type SmsOutcome } from './src/services/sms';
+import { rememberSession, type LastSession } from './src/storage/lastSessions';
 import { clearSession, loadSession, saveSession, type ParkingSession } from './src/storage/session';
 import { loadSettings, saveSettings, type Settings } from './src/storage/settings';
 import type { Vehicle } from './src/storage/vehicles';
@@ -84,6 +94,13 @@ function explainBackgroundLocation(): void {
 }
 
 export default function App() {
+  const [fontsLoaded] = useFonts({
+    Inter_300Light,
+    Inter_400Regular,
+    Inter_500Medium,
+    Inter_600SemiBold,
+    Inter_700Bold,
+  });
   const [step, setStep] = useState<Step>('loading');
   const [session, setSession] = useState<ParkingSession | null>(null);
   const [settings, setSettings] = useState<Settings>({ geofenceEnabled: false });
@@ -187,11 +204,37 @@ export default function App() {
       next.reminderIds = await scheduleReminders(next, provider);
     }
     await saveSession(next);
+    await rememberSession({
+      vehicleId: vehicle.id,
+      providerId: provider.id,
+      zoneCode: zone.code,
+      durationCode: duration?.code,
+      at: startedAt,
+    });
     setSession(next);
     setStep('active');
     setSession(await armLeaveTriggers(next, provider, settings));
     await refreshTriggers(settings);
   }, [vehicle, provider, zone, duration, settings, refreshTriggers]);
+
+  /** "Park the same": prefill the last choices and land on the step that sends the SMS. */
+  const repeatLast = useCallback((v: Vehicle, last: LastSession) => {
+    const p = providerById(last.providerId);
+    const z = zoneByCode(p, last.zoneCode);
+    setVehicle(v);
+    setProvider(p);
+    if (!z) {
+      setStep('zone');
+      return;
+    }
+    setZone(z);
+    if (!isPrepaid(p)) {
+      setStep('zone');
+      return;
+    }
+    setDuration(p.durations.find((d) => d.code === last.durationCode) ?? null);
+    setStep('duration');
+  }, []);
 
   const openSettings = useCallback(() => {
     setSettingsReturnTo(step);
@@ -244,19 +287,22 @@ export default function App() {
     [session, refreshTriggers]
   );
 
+  if (!fontsLoaded) return null;
+
+  const dark = step === 'active';
+  const context = <ContextChips vehicle={vehicle} provider={provider} zone={zone} duration={duration} />;
+
   return (
     <SafeAreaProvider>
-      <SafeAreaView style={styles.root}>
-        <StatusBar style="dark" />
-        {step !== 'active' && (
-          <SelectionBar vehicle={vehicle} provider={provider} zone={zone} duration={duration} />
-        )}
+      <SafeAreaView style={[styles.root, dark && styles.rootDark]}>
+        <StatusBar style={dark ? 'light' : 'dark'} />
         {step === 'vehicle' && (
           <SelectVehicleScreen
             onSelect={(v) => {
               setVehicle(v);
               setStep('provider');
             }}
+            onRepeat={repeatLast}
             onAdd={() => setStep('addVehicle')}
             onSettings={openSettings}
           />
@@ -277,6 +323,7 @@ export default function App() {
         )}
         {step === 'provider' && (
           <SelectProviderScreen
+            context={context}
             onSelect={(p) => {
               setProvider(p);
               setStep('zone');
@@ -290,26 +337,28 @@ export default function App() {
         {step === 'zone' && provider && (
           <SelectZoneScreen
             provider={provider}
+            plate={vehicle?.plate ?? ''}
+            context={context}
             selected={zone}
-            onSelect={(z) => {
-              setZone(z);
-              if (isPrepaid(provider)) setStep('duration');
-            }}
+            onSelect={setZone}
             onBack={() => {
               setProvider(null);
               setZone(null);
               setStep('provider');
             }}
             onSend={isPrepaid(provider) ? undefined : startParking}
+            onNext={isPrepaid(provider) ? () => setStep('duration') : undefined}
           />
         )}
         {step === 'duration' && provider && (
           <SelectDurationScreen
-            durations={provider.durations}
+            provider={provider}
+            plate={vehicle?.plate ?? ''}
+            zoneCode={zone?.code ?? ''}
+            context={context}
             selected={duration}
             onSelect={setDuration}
             onBack={() => {
-              setZone(null);
               setDuration(null);
               setStep('zone');
             }}
@@ -337,5 +386,6 @@ export default function App() {
 }
 
 const styles = StyleSheet.create({
-  root: { flex: 1, backgroundColor: colors.background }
+  root: { flex: 1, backgroundColor: colors.background },
+  rootDark: { backgroundColor: colors.ink }
 });

@@ -259,7 +259,10 @@ src/services/geofence.ts     exit geofence task, background permission flow
 src/services/carBluetooth.ts JS side of the Android Bluetooth trigger
 src/services/leaveTriggers.ts arm/disarm both triggers, status for the UI
 src/storage/settings.ts      car device and geofence toggle (AsyncStorage)
-src/components/              OptionGrid, Screen (footer buttons), SelectionBar
+src/storage/lastSessions.ts  last provider/zone/duration per vehicle, for "park the same"
+src/theme.ts                 colours, Inter type scale, zone colours
+src/components/ui.tsx        chips, plate, buttons, cards, list rows, SMS preview
+src/components/              Screen (header, context chips, footer), ContextChips
 src/screens/                 one file per wizard step, ActiveSessionScreen, SettingsScreen
 modules/car-bluetooth/       local Expo module: ACL_CONNECTED receiver (Android)
 ```
@@ -272,6 +275,6 @@ modules/car-bluetooth/       local Expo module: ACL_CONNECTED receiver (Android)
 - Try the geofence on a real walk-away; tune the 150 m radius.
 - CarPlay (needs Apple's parking entitlement) and Android Auto via
   `react-native-carplay`.
-- Editing a vehicle in place (today: remove and re-add).
+- Editing a vehicle in place (today: delete in Settings and re-add).
 - Android builds for sideloading or Play internal testing (EAS or local).
 - Google Play listing (EAS Metadata has no Play support yet).

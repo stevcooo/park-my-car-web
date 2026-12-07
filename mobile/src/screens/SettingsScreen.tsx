@@ -1,15 +1,14 @@
-import { useCallback, useState } from 'react';
-import { Pressable, StyleSheet, Switch, Text, View } from 'react-native';
-import { Screen } from '../components/Screen';
-import {
-  type BondedDevice,
-  isCarBluetoothSupported,
-  listPairedDevices,
-} from '../services/carBluetooth';
+import { useCallback, useEffect, useState } from 'react';
+import { Alert, Linking, Platform, Pressable, StyleSheet, Switch, Text, View } from 'react-native';
+import { Screen, Spacer } from '../components/Screen';
+import { Help, Label, ListRow, PlateChip, PrimaryButton, TextButton } from '../components/ui';
+import { providerById } from '../data/providers';
+import { type BondedDevice, isCarBluetoothSupported, listPairedDevices } from '../services/carBluetooth';
 import { GEOFENCE_RADIUS_METERS } from '../services/geofence';
-import { bluetoothTriggerPlatformNote } from '../services/leaveTriggers';
+import { forgetVehicle } from '../storage/lastSessions';
 import type { Settings } from '../storage/settings';
-import { colors, spacing } from '../theme';
+import { getVehicles, removeVehicle, type Vehicle } from '../storage/vehicles';
+import { colors, font, spacing } from '../theme';
 
 type Props = {
   settings: Settings;
@@ -19,10 +18,28 @@ type Props = {
   onBack: () => void;
 };
 
-/** Which paired device is the car, and whether to watch location. */
+const gradski = providerById('gradski');
+
+function explainShortcut(): void {
+  Alert.alert(
+    'Shortcuts автоматизација',
+    `Во Shortcuts: Automation → Bluetooth → избери го автомобилот → Is Connected → Send Message „${gradski.stopCommand}“ до ${gradski.number}. Исклучи „Ask Before Running“.`,
+    [
+      { text: 'Затвори', style: 'cancel' },
+      { text: 'Отвори Shortcuts', onPress: () => Linking.openURL('shortcuts://') },
+    ],
+  );
+}
+
+/** Leaving-detection options and the vehicle list. */
 export function SettingsScreen({ settings, onPickCar, onToggleGeofence, onBack }: Props) {
   const [devices, setDevices] = useState<BondedDevice[] | null>(null);
+  const [vehicles, setVehicles] = useState<Vehicle[]>([]);
   const [busy, setBusy] = useState(false);
+
+  useEffect(() => {
+    getVehicles().then(setVehicles);
+  }, []);
 
   const loadDevices = useCallback(async () => {
     setBusy(true);
@@ -45,68 +62,119 @@ export function SettingsScreen({ settings, onPickCar, onToggleGeofence, onBack }
     [onToggleGeofence],
   );
 
+  const confirmRemove = (v: Vehicle) => {
+    Alert.alert(`Избриши ${v.name}?`, v.plate, [
+      { text: 'Откажи', style: 'cancel' },
+      {
+        text: 'Избриши',
+        style: 'destructive',
+        onPress: async () => {
+          setVehicles(await removeVehicle(v.id));
+          await forgetVehicle(v.id);
+        },
+      },
+    ]);
+  };
+
   return (
-    <Screen title="Поставки" back={{ label: 'Назад', onPress: onBack }}>
-      <Text style={styles.section}>Потсетник кога заминуваш</Text>
-      <Text style={styles.help}>
-        Кај Градски паркинг апликацијата може да те потсети да испратиш стоп во моментот кога
-        најверојатно го напушташ паркингот, наместо само на секој час.
-      </Text>
-
-      <Text style={styles.subsection}>Bluetooth на автомобилот</Text>
-      {isCarBluetoothSupported() ? (
-        <>
-          <Text style={styles.help}>
-            Кога телефонот ќе се поврзе со избраниот уред додека има активен паркинг, веднаш
-            добиваш потсетник со копче „Стопирај паркинг“.
-          </Text>
-          <Text style={styles.current}>
-            Избрано: {settings.carDevice ? settings.carDevice.name : 'ништо'}
-          </Text>
-          {devices === null ? (
-            <Pressable onPress={loadDevices} disabled={busy} style={styles.button}>
-              <Text style={styles.buttonLabel}>Избери од спарените уреди</Text>
-            </Pressable>
-          ) : devices.length === 0 ? (
-            <Text style={styles.help}>Нема спарени уреди или дозволата е одбиена.</Text>
-          ) : (
-            <View style={styles.list}>
-              <DeviceRow
-                label="Ништо"
-                selected={!settings.carDevice}
-                onPress={() => onPickCar(null)}
-              />
-              {devices.map((d) => (
-                <DeviceRow
-                  key={d.address}
-                  label={d.name}
-                  detail={d.address}
-                  selected={settings.carDevice?.address === d.address}
-                  onPress={() => onPickCar(d)}
-                />
-              ))}
-            </View>
-          )}
-        </>
-      ) : (
-        <Text style={styles.help}>{bluetoothTriggerPlatformNote ?? 'Не е достапно на овој уред.'}</Text>
-      )}
-
-      <Text style={styles.subsection}>Локација</Text>
-      <View style={styles.switchRow}>
-        <Text style={styles.switchLabel}>Потсети ме кога ќе се оддалечам</Text>
-        <Switch
-          value={settings.geofenceEnabled}
-          onValueChange={toggleGeofence}
-          disabled={busy}
-          trackColor={{ true: colors.primary }}
+    <Screen title="Поставки" onBack={onBack}>
+      <View style={styles.section}>
+        <Label>Потсетник кога заминуваш</Label>
+        <Help>
+          Важи само за Градски паркинг. Наместо само на секој час, апликацијата јавува во моментот кога
+          најверојатно си заминал.
+        </Help>
+        <ListRow
+          icon="map-pin"
+          title="Потсети ме кога ќе се оддалечам"
+          subtitle={`Локација „Секогаш“ · круг од ${GEOFENCE_RADIUS_METERS} m`}
+          right={
+            <Switch
+              value={settings.geofenceEnabled}
+              onValueChange={toggleGeofence}
+              disabled={busy}
+              trackColor={{ true: colors.accent }}
+            />
+          }
         />
+        <Help style={styles.inset}>
+          Може да се активира и ако само се оддалечиш пешки, па провери дали навистина заминуваш.
+        </Help>
       </View>
-      <Text style={styles.help}>
-        При почеток на паркинг се памети локацијата, а кога телефонот ќе излезе од круг од{' '}
-        {GEOFENCE_RADIUS_METERS} m добиваш потсетник. Потребна е дозвола за локација „Секогаш“.
-        Може да се активира и ако само се оддалечиш пешки, па провери дали навистина заминуваш.
-      </Text>
+
+      <View style={styles.section}>
+        <Label>Bluetooth на автомобилот</Label>
+        {isCarBluetoothSupported() ? (
+          <>
+            <Help>
+              Кога телефонот ќе се поврзе со избраниот уред додека има активен паркинг, веднаш добиваш
+              потсетник со копче „Стопирај паркинг“.
+            </Help>
+            <ListRow
+              icon="bluetooth"
+              title={settings.carDevice ? settings.carDevice.name : 'Не е избран автомобил'}
+              subtitle={settings.carDevice ? settings.carDevice.address : 'Избери од спарените уреди'}
+              right={
+                settings.carDevice ? (
+                  <TextButton label="Отстрани" onPress={() => onPickCar(null)} tone="accent" />
+                ) : undefined
+              }
+            />
+            {devices === null ? (
+              <PrimaryButton label="Избери од спарените уреди" onPress={loadDevices} disabled={busy} />
+            ) : devices.length === 0 ? (
+              <Help>Нема спарени уреди или дозволата е одбиена.</Help>
+            ) : (
+              <View style={styles.list}>
+                {devices.map((d) => (
+                  <DeviceRow
+                    key={d.address}
+                    label={d.name}
+                    detail={d.address}
+                    selected={settings.carDevice?.address === d.address}
+                    onPress={() => onPickCar(d)}
+                  />
+                ))}
+              </View>
+            )}
+          </>
+        ) : (
+          <>
+            <ListRow
+              muted
+              icon="bluetooth"
+              title={Platform.OS === 'ios' ? 'Недостапно на iOS' : 'Недостапно на овој уред'}
+              subtitle="Apple не дозволува апликации да го следат Bluetooth на колата"
+            />
+            {Platform.OS === 'ios' && (
+              <ListRow
+                outlined
+                title="Направи Shortcut автоматизација"
+                subtitle={`Кога ќе се поврзе колата, прати „${gradski.stopCommand}“ на ${gradski.number}`}
+                onPress={explainShortcut}
+              />
+            )}
+          </>
+        )}
+      </View>
+
+      <View style={styles.section}>
+        <Label>Возила</Label>
+        <View style={styles.list}>
+          {vehicles.map((v) => (
+            <ListRow
+              key={v.id}
+              left={<PlateChip plate={v.plate} small />}
+              title={v.name}
+              right={<TextButton label="Избриши" onPress={() => confirmRemove(v)} tone="accent" />}
+            />
+          ))}
+          {vehicles.length === 0 && <Help>Нема возила.</Help>}
+        </View>
+      </View>
+
+      <Spacer />
+      <Text style={styles.footer}>Park My Car 1.0 · ништо не се праќа никаде освен SMS-от што го гледаш</Text>
     </Screen>
   );
 }
@@ -125,56 +193,37 @@ function DeviceRow({
   return (
     <Pressable
       onPress={onPress}
-      style={[styles.row, selected && styles.rowSelected]}
+      style={[styles.device, selected && styles.deviceSelected]}
       accessibilityRole="radio"
       accessibilityState={{ selected }}>
-      <View style={styles.rowText}>
-        <Text style={styles.rowLabel}>{label}</Text>
-        {detail && <Text style={styles.rowDetail}>{detail}</Text>}
+      <View style={styles.deviceText}>
+        <Text style={styles.deviceLabel}>{label}</Text>
+        {detail && <Text style={styles.deviceDetail}>{detail}</Text>}
       </View>
-      <Text style={styles.rowMark}>{selected ? '●' : '○'}</Text>
+      <Text style={styles.deviceMark}>{selected ? '●' : '○'}</Text>
     </Pressable>
   );
 }
 
 const styles = StyleSheet.create({
-  section: { fontSize: 18, fontWeight: '600', color: colors.text, marginBottom: spacing.sm },
-  subsection: {
-    fontSize: 16,
-    fontWeight: '600',
-    color: colors.text,
-    marginTop: spacing.lg,
-    marginBottom: spacing.sm,
-  },
-  help: { color: colors.muted, fontSize: 14, marginBottom: spacing.sm },
-  current: { color: colors.text, fontSize: 16, marginBottom: spacing.sm },
-  button: {
-    backgroundColor: colors.primary,
-    borderRadius: 4,
-    padding: spacing.md,
-    alignItems: 'center',
-  },
-  buttonLabel: { color: colors.textOnDark, fontSize: 16 },
-  list: { gap: spacing.sm },
-  row: {
+  section: { gap: 10, marginBottom: spacing.lg },
+  inset: { paddingHorizontal: spacing.xs },
+  list: { gap: 8 },
+  device: {
     flexDirection: 'row',
     alignItems: 'center',
-    backgroundColor: colors.field,
-    borderRadius: 4,
-    borderWidth: 2,
+    backgroundColor: colors.paper,
+    borderRadius: 14,
+    borderWidth: 1.5,
     borderColor: 'transparent',
-    padding: spacing.md,
+    paddingVertical: 12,
+    paddingHorizontal: 16,
+    minHeight: 44,
   },
-  rowSelected: { borderColor: colors.primary, backgroundColor: colors.background },
-  rowText: { flex: 1 },
-  rowLabel: { fontSize: 16, color: colors.text },
-  rowDetail: { fontSize: 12, color: colors.muted },
-  rowMark: { fontSize: 18, color: colors.primary },
-  switchRow: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'space-between',
-    marginBottom: spacing.sm,
-  },
-  switchLabel: { fontSize: 16, color: colors.text, flex: 1, marginRight: spacing.md },
+  deviceSelected: { borderColor: colors.accent, backgroundColor: colors.background },
+  deviceText: { flex: 1 },
+  deviceLabel: { fontFamily: font.medium, fontSize: 15, color: colors.text },
+  deviceDetail: { fontFamily: font.regular, fontSize: 12, color: colors.muted },
+  deviceMark: { fontSize: 18, color: colors.accent },
+  footer: { fontFamily: font.regular, fontSize: 12, color: colors.faint, paddingTop: spacing.md },
 });

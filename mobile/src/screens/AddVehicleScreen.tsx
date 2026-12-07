@@ -1,8 +1,9 @@
 import { useState } from 'react';
-import { StyleSheet, Text, TextInput, View } from 'react-native';
-import { Screen } from '../components/Screen';
+import { StyleSheet, TextInput, View } from 'react-native';
+import { Screen, Spacer } from '../components/Screen';
+import { Help, Label, PrimaryButton, TextButton } from '../components/ui';
 import { addVehicle, normalizePlate } from '../storage/vehicles';
-import { colors, spacing } from '../theme';
+import { colors, font, radius, spacing } from '../theme';
 
 type Props = {
   onAdded: () => void;
@@ -23,53 +24,54 @@ export function AddVehicleScreen({ onAdded, onCancel }: Props) {
   return (
     <Screen
       title="Додади возило"
-      back={{ label: 'Откажи', onPress: onCancel }}
-      next={{ label: 'Додади', onPress: save, disabled: !canSave }}>
+      onBack={onCancel}
+      footer={
+        <>
+          <PrimaryButton label="Додади" onPress={save} disabled={!canSave} />
+          <TextButton label="Откажи" onPress={onCancel} />
+        </>
+      }>
       <View style={styles.field}>
-        <Text style={styles.label}>Возило</Text>
+        <Label>Име</Label>
         <TextInput
           value={name}
           onChangeText={setName}
-          placeholder="Внесете име на возилото"
-          placeholderTextColor={colors.muted}
+          placeholder="На пр. Голф"
+          placeholderTextColor={colors.faint}
           style={styles.input}
           autoFocus
         />
       </View>
       <View style={styles.field}>
-        <Text style={styles.label}>Регистрација</Text>
+        <Label>Регистрација</Label>
         <TextInput
           value={plate}
           onChangeText={setPlate}
-          placeholder="Внесете регистрација"
-          placeholderTextColor={colors.muted}
-          style={styles.input}
+          placeholder="SK1234AB"
+          placeholderTextColor={colors.faint}
+          style={[styles.input, styles.plateInput]}
           autoCapitalize="characters"
           autoCorrect={false}
           onSubmitEditing={save}
           returnKeyType="done"
         />
+        <Help>Без цртички и празни места, исто како што се праќа во пораката.</Help>
       </View>
+      <Spacer />
     </Screen>
   );
 }
 
 const styles = StyleSheet.create({
-  field: { marginBottom: spacing.lg },
-  label: {
-    fontSize: 18,
-    fontWeight: 'bold',
-    color: colors.text,
-    marginBottom: spacing.sm,
-  },
+  field: { gap: spacing.sm, marginBottom: spacing.lg },
   input: {
     height: 56,
-    borderRadius: 2,
-    backgroundColor: colors.field,
-    borderWidth: 2,
-    borderColor: 'transparent',
+    borderRadius: radius.field,
+    backgroundColor: colors.paper,
     paddingHorizontal: spacing.md,
+    fontFamily: font.medium,
     fontSize: 16,
     color: colors.text,
   },
+  plateInput: { fontFamily: font.bold, letterSpacing: 1.4 },
 });

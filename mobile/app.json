@@ -48,7 +48,8 @@
           "isAndroidBackgroundLocationEnabled": true,
           "isAndroidForegroundServiceEnabled": false
         }
-      ]
+      ],
+      "expo-font"
     ],
     "extra": {
       "eas": {
