@@ -191,9 +191,14 @@ The privacy policy URL points at `PRIVACY.md` in the repo root (the repo is
 public, so GitHub renders it). Keep it true: the app collects nothing and
 sends nothing anywhere.
 
-`store/screenshots/ios-6.9/` holds 1320x2868 captures from an iPhone 17 Pro
-Max simulator with a demo vehicle (real plates do not belong in public
-screenshots). To retake them: `npx expo run:ios --device <udid>`, set the
+`store/screenshots/raw-6.9/` holds 1320x2868 captures from an iPhone 17 Pro
+Max simulator with demo vehicles (real plates do not belong in public
+screenshots); `store/tools/compose_screenshots.py` turns them into the
+captioned store images in `store/screenshots/ios-6.9/`, which is what gets
+uploaded. The app icon family (`assets/icon.png`, the Android adaptive
+layers, the favicons and the web `public/logo*.png`) comes from
+`store/tools/make_icons.py`; edit the script, not the PNGs.
+To retake the raw captures: `npx expo run:ios --device <udid>`, set the
 status bar with `xcrun simctl status_bar <udid> override --time 9:41 ...`,
 and capture with `xcrun simctl io <udid> screenshot file.png`. The
 active-session screen cannot be reached in the simulator (no SMS), so seed an
