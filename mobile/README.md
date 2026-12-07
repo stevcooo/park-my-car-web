@@ -194,8 +194,11 @@ sends nothing anywhere.
 `store/screenshots/raw-6.9/` holds 1320x2868 captures from an iPhone 17 Pro
 Max simulator with demo vehicles (real plates do not belong in public
 screenshots); `store/tools/compose_screenshots.py` turns them into the
-captioned store images in `store/screenshots/ios-6.9/`, which is what gets
-uploaded. The app icon family (`assets/icon.png`, the Android adaptive
+captioned store images in `store/screenshots/ios-6.9/` (1320x2868) and
+`store/screenshots/ios-6.3/` (1206x2622). App Store Connect's default upload
+slot, "iPhone with Dynamic Island (medium display)", only takes the 6.3" size
+and scales it for the other iPhones; the 6.9" files are for Media Manager if
+a size-specific set is ever wanted. The app icon family (`assets/icon.png`, the Android adaptive
 layers, the favicons and the web `public/logo*.png`) comes from
 `store/tools/make_icons.py`; edit the script, not the PNGs.
 To retake the raw captures: `npx expo run:ios --device <udid>`, set the
@@ -211,8 +214,8 @@ EAS Metadata cannot do these, so they are dashboard steps at
 https://appstoreconnect.apple.com/apps/6838751909/appstore for each new
 version:
 
-- **Screenshots**: upload the six PNGs for the 6.9" display (Apple scales
-  them for the other sizes).
+- **Screenshots**: upload the six PNGs from `store/screenshots/ios-6.3/` into
+  the default iPhone slot (Apple scales them for the other sizes).
 - **Age rating**: answer "None"/"No" to every question (4+). Apple's form has
   newer questions (social media, messaging, user-generated content) that
   eas-cli 28 cannot set, which is why `advisory` is not in the config.

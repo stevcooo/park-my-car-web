@@ -1,5 +1,6 @@
 """Turns the raw simulator captures in store/screenshots/raw-6.9 into captioned
-App Store screenshots (1320x2868) in store/screenshots/ios-6.9.
+App Store screenshots: 1320x2868 in store/screenshots/ios-6.9 and 1206x2622 in
+store/screenshots/ios-6.3 (the size the default upload slot accepts).
 Run from mobile/: python3 store/tools/compose_screenshots.py"""
 from PIL import Image, ImageDraw, ImageFont
 
@@ -73,6 +74,9 @@ def compose(name, title, subtitle, bg):
     im.paste(frame, (left - bezel, top - bezel), frame_mask)
     im.paste(shot, (left, top), shot_mask)
     im.save(f'store/screenshots/ios-6.9/{name}.png')
+    # App Store Connect's "iPhone with Dynamic Island (medium display)" slot wants
+    # the 6.3" size; the 6.9" one goes through Media Manager. Same picture, scaled.
+    im.resize((1206, 2622), Image.LANCZOS).save(f'store/screenshots/ios-6.3/{name}.png')
 
 
 for args in SHOTS:
