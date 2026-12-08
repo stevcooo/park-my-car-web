@@ -172,6 +172,10 @@ Related:
 
 ## App Store
 
+Version 1.0.0 went live on 2026-12-08: <https://apps.apple.com/app/id6838751909>
+(App Store Connect app id 6838751909). The price is Free in every region and
+release is manual, so each approved version waits for "Release This Version".
+
 The store listing lives in `store.config.json` (EAS Metadata, beta) and is
 pushed with:
 

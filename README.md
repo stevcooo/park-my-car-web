@@ -2,7 +2,7 @@
 
 Skopje parking-by-SMS helper: pick a vehicle, provider, zone and duration, then open the prepared `sms:` link.
 
-The web app lives at the repo root and is built with [Vite](https://vitejs.dev/). The Expo mobile port lives in `mobile/`.
+The web app lives at the repo root and is built with [Vite](https://vitejs.dev/). The Expo mobile port lives in `mobile/` and is on the App Store as [Park My Car Skopje](https://apps.apple.com/app/id6838751909); on iOS the web app shows a Smart App Banner and a link to it.
 
 ## Available Scripts
 
