@@ -1,7 +1,7 @@
 {
   "configVersion": 0,
   "apple": {
-    "version": "1.0.0",
+    "version": "1.0.1",
     "copyright": "2026 Stevan Kostoski",
     "categories": [
       "UTILITIES",
@@ -25,7 +25,7 @@
           "macedonia"
         ],
         "promoText": "Street parking in Skopje: pick the car and the zone, the SMS is ready. Park the same place again in one tap. Reminders before the time runs out.",
-        "releaseNotes": "First release.",
+        "releaseNotes": "New installs start with an empty vehicle list and open on the add-vehicle form.",
         "privacyPolicyUrl": "https://github.com/stevcooo/park-my-car-web/blob/master/PRIVACY.md",
         "supportUrl": "https://github.com/stevcooo/park-my-car-web/issues",
         "marketingUrl": "https://github.com/stevcooo/park-my-car-web"
