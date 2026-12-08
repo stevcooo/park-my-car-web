@@ -8,24 +8,24 @@ export type Vehicle = {
 
 const KEY = 'vehicles';
 
-// Seeded on first launch, same as the web app. Edit or remove them in the app.
-const defaultVehicles: Vehicle[] = [
-  { id: 'seed-1', name: 'Мазда', plate: 'SK9819BM' },
-  { id: 'seed-2', name: 'Tojota', plate: 'SK187VF' },
-];
+// 1.0.0 seeded two example vehicles on first launch; drop them if still around.
+const SEED_IDS = ['seed-1', 'seed-2'];
 
 async function write(vehicles: Vehicle[]): Promise<Vehicle[]> {
   await AsyncStorage.setItem(KEY, JSON.stringify(vehicles));
   return vehicles;
 }
 
+/** The list starts empty; the first vehicle is the user's own. */
 export async function getVehicles(): Promise<Vehicle[]> {
   const raw = await AsyncStorage.getItem(KEY);
-  if (raw === null) return write(defaultVehicles);
+  if (raw === null) return [];
   try {
-    return JSON.parse(raw) as Vehicle[];
+    const stored = JSON.parse(raw) as Vehicle[];
+    const kept = stored.filter((v) => !SEED_IDS.includes(v.id));
+    return kept.length === stored.length ? stored : write(kept);
   } catch {
-    return write(defaultVehicles);
+    return write([]);
   }
 }
 

@@ -11,7 +11,7 @@ export default function SelectCar({ setItem, refreshTrigger }) {
 
   // Load vehicles from localStorage on component mount and when refreshTrigger changes
   useEffect(() => {
-    const loadedVehicles = vehicleService.initializeDefaultVehicles();
+    const loadedVehicles = vehicleService.loadVehicles();
     setVehicles(loadedVehicles);
   }, [refreshTrigger]);
 
@@ -47,6 +47,9 @@ export default function SelectCar({ setItem, refreshTrigger }) {
               </div>
             </div>
           ))}
+          {vehicles.length === 0 && (
+            <p className="empty-hint">Нема возила. Додади го првото за да почнеш.</p>
+          )}
         </div>
       </div>
     </div>

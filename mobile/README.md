@@ -5,7 +5,7 @@ providers, same wizard, plus an active-session screen and local reminders.
 
 ## What it does
 
-1. Pick a vehicle (stored on device, two seeded), or add one by name and plate.
+1. Pick a vehicle (stored on device; the first run opens the add form), or add one by name and plate.
 2. Pick a provider: POC (141414, prepaid 1 to 4 hours) or Gradski Parking
    (144144, start/stop billing).
 3. Pick a zone (Gradski zones are grouped A to D), and a duration for POC.

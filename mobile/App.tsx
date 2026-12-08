@@ -47,7 +47,7 @@ import { composeSms, type SmsOutcome } from './src/services/sms';
 import { rememberSession, type LastSession } from './src/storage/lastSessions';
 import { clearSession, loadSession, saveSession, type ParkingSession } from './src/storage/session';
 import { loadSettings, saveSettings, type Settings } from './src/storage/settings';
-import type { Vehicle } from './src/storage/vehicles';
+import { getVehicles, type Vehicle } from './src/storage/vehicles';
 import { colors } from './src/theme';
 
 type Step =
@@ -153,11 +153,12 @@ export default function App() {
     let cancelled = false;
     (async () => {
       await setupNotifications();
-      const [restored, stored] = await Promise.all([loadSession(), loadSettings()]);
+      const [restored, stored, vehicles] = await Promise.all([loadSession(), loadSettings(), getVehicles()]);
       if (cancelled) return;
       setSettings(stored);
       setSession(restored);
-      setStep(restored ? 'active' : 'vehicle');
+      // First run: nothing to pick from yet, so start on the add-vehicle form.
+      setStep(restored ? 'active' : vehicles.length === 0 ? 'addVehicle' : 'vehicle');
       await refreshTriggers(stored);
     })();
     return () => {

@@ -2,6 +2,7 @@
 // Vehicle management service for localStorage operations
 
 const VEHICLES_KEY = 'vehicles';
+const SEED_PLATES = ['SK9819BM', 'SK187VF'];
 
 const vehicleService = {
   // Get all vehicles from localStorage
@@ -49,26 +50,14 @@ const vehicleService = {
     return updatedVehicles;
   },
 
-  // Initialize with default vehicles if none exist
-  initializeDefaultVehicles: () => {
+  // 1.0 seeded two example vehicles (ids 1 and 2); drop them if still stored.
+  loadVehicles: () => {
     const vehicles = vehicleService.getVehicles();
-    if (vehicles.length === 0) {
-      const defaultVehicles = [
-        {
-          id: 1,
-          name: 'Мазда',
-          plate: 'SK9819BM'
-        },
-        {
-          id: 2,
-          name: 'Tojota',
-          plate: 'SK187VF'
-        }
-      ];
-      vehicleService.saveVehicles(defaultVehicles);
-      return defaultVehicles;
-    }
-    return vehicles;
+    const kept = vehicles.filter(
+      (vehicle) => !((vehicle.id === 1 || vehicle.id === 2) && SEED_PLATES.includes(vehicle.plate))
+    );
+    if (kept.length !== vehicles.length) vehicleService.saveVehicles(kept);
+    return kept;
   }
 };
 
