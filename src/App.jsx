@@ -208,7 +208,7 @@ function App() {
               {isIOS && (
                 <a
                   className="store-link"
-                  href="https://apps.apple.com/app/id6838751909"
+                  href="https://apps.apple.com/mk/app/id6838751909"
                   target="_blank"
                   rel="noreferrer">
                   <i className="fa-brands fa-apple" />
